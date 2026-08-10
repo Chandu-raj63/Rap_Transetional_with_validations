@@ -1,0 +1,64 @@
+managed implementation in class zbp_abtr_r_so unique;
+strict ( 2 );
+
+with draft;
+define behavior for yabtr_r_so //alias <alias_name>
+persistent table zvkmon01_dt_so
+draft table zmon01_dt_so
+lock master total etag CreatedOn
+authorization master ( instance )
+etag master changedon
+{
+  create ( authorization : global );
+  update;
+  delete;
+  field ( readonly :update) Soid;
+//  field ( mandatory : create ) Buyer ;
+  association _item { create; }
+
+  validation salestime on save { field SalesTimestamp; }  //{ create;update;}
+
+  determination determinapprovtime on save { field SalesTimestamp; }
+
+ action (features : instance) approve result [1]$self ;
+
+  mapping for zvkmon01_dt_so
+  {
+     Soid = soid;
+     Buyer = buyer;
+     SalesPerson = sales_person;
+     SalesManager = sales_manager;
+     SalesTimestamp = sales_timestamp;
+     ApprovalTimestamp = approval_timestamp;
+     CreatedBy  = created_by;
+     CreatedOn  = created_on;
+     ChangedBy  = changed_by;
+     ChangedOn =  changed_on;
+     Url      =  url;
+
+
+  }
+
+draft action Activate;
+draft action Discard;
+draft action Resume;
+draft action Edit;
+
+draft determine action Prepare;
+
+}
+
+define behavior for yabtr_i_soid //alias <alias_name>
+persistent table zvkmon01_dt_soit
+draft table zmon01_dt_soit
+lock dependent by header
+authorization dependent by header
+//etag master <field_name>
+{
+  update;
+  delete;
+  field ( readonly ) Soid;
+  field ( readonly : update ) ItemId;
+  field ( mandatory : create ) Product ;
+  association header;
+}
